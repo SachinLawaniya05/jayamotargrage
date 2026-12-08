@@ -6,9 +6,9 @@ import router from './Router/Routes/Routes';
 function App() {
 
   return (
-    <div className='max-w-screen-xl mx-auto'>
-      <RouterProvider router={router}></RouterProvider>
-      <Toaster></Toaster>
+    <div className='page-shell'>
+      <RouterProvider router={router} />
+      <Toaster position='top-center' />
     </div>
   );
 }

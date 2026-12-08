@@ -12,7 +12,8 @@ import ErrorPage from '../../Pages/Shared/ErrorPage';
 import SignUp from '../../Pages/SignUp/SignUp';
 import PrivateRoute from '../PrivateRoute/PrivateRoute';
 import Shop from '../../Pages/Home/Shop/Shop';
-import useCart  from '../../Pages/Home/Shop/Cart';
+import Booking from '../../Pages/Booking/Booking';
+import AdminDashboard from '../../Pages/Admin/AdminDashboard';
 
 const { createBrowserRouter } = require('react-router-dom');
 
@@ -28,7 +29,15 @@ const router = createBrowserRouter([
       },
       {
         path: '/services',
-        element: <Services></Services>,
+        element: <Services isPage />,
+      },
+      {
+        path: '/booking',
+        element: <Booking />,
+      },
+      {
+        path: '/admin',
+        element: <AdminDashboard />,
       },
       {
         path: '/shop',
@@ -36,11 +45,11 @@ const router = createBrowserRouter([
       },
       {
         path: '/contact',
-        element: <Contact></Contact>,
+        element: <Contact isPage />,
       },
       {
         path: '/about',
-        element: <About></About>,
+        element: <About isPage />,
       },
       {
         path: '/login',

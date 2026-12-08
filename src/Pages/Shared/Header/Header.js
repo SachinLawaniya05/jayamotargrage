@@ -1,102 +1,165 @@
-import React, { useContext } from 'react';
-import { Link } from 'react-router-dom';
-import logo from '../../../assets/jaya  motar garge logo.png';
-import { AuthContext } from '../../../contexts/AuthProvider/AuthProvider';
-import { FaShoppingCart } from 'react-icons/fa'; // Import a cart icon from react-icons
+import React, { useContext, useState } from 'react'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { FiMenu, FiX, FiArrowUpRight, FiLogOut } from 'react-icons/fi'
+import logo from '../../../assets/jaya-motor-logo.jpg'
+import { AuthContext } from '../../../contexts/AuthProvider/AuthProvider'
 
 const Header = () => {
-  const { user, logOut } = useContext(AuthContext);
+  const { user, logOut } = useContext(AuthContext)
+  const navigate = useNavigate()
+  const [mobileOpen, setMobileOpen] = useState(false)
 
-  // Dummy cart count, replace this with actual cart data from context or state
-  const cartItemCount = 5;
+  const handleLogOut = async () => {
+    try {
+      await logOut()
+      setMobileOpen(false)
+      navigate('/')
+    } catch (error) {
+      console.error('Unable to sign out:', error)
+    }
+  }
 
-  const handleLogOut = () => {
-    logOut().then().catch();
-  };
+  const navLinkClass = ({ isActive }) =>
+    `px-3 py-1.5 text-sm font-medium transition-colors ${
+      isActive ? 'text-white' : 'text-zinc-400 hover:text-zinc-100'
+    }`
 
-  const menuItems = (
-    <>
-      <li className='font-semibold'>
-        <Link to='/'>Home</Link>
-      </li>
-      <li className='font-semibold'>
-        <Link to='/services'>Services</Link>
-      </li>
-      <li className='font-semibold'>
-        <Link to='/shop'>Shop</Link>
-      </li>
-      <li className='font-semibold'>
-        <Link to='/contact'>Contact Us</Link>
-      </li>
-      <li className='font-semibold'>
-        <Link to='/about'>About Us</Link>
-      </li>
-      {user?.email ? (
-        <>
-          <li className='font-semibold'>
-            <Link to='/orders'>Orders</Link>
-          </li>
-          <li className='font-semibold'>
-            <button onClick={handleLogOut} className='btn-ghost'>
-              Sign Out
-            </button>
-          </li>
-        </>
-      ) : (
-        <li className='font-semibold'>
-          <Link to='/login'>Login</Link>
-        </li>
-      )}
-    </>
-  );
+  const navLinks = [
+    { to: '/', label: 'Home', end: true },
+    { to: '/services', label: 'Services' },
+    { to: '/shop', label: 'Accessories' },
+    { to: '/about', label: 'Workshop' },
+    { to: '/contact', label: 'Contact' },
+    { to: '/admin', label: 'Admin' },
+  ]
 
   return (
-    <div className='navbar bg-base-100 sticky top-0 z-50 print:hidden '>
-      <div className='navbar-start'>
-        <div className='dropdown'>
-          <label tabIndex={0} className='btn btn-ghost lg:hidden'>
-            <svg
-              xmlns='http://www.w3.org/2000/svg'
-              className='h-5 w-5'
-              fill='none'
-              viewBox='0 0 24 24'
-              stroke='currentColor'
-            >
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth='2'
-                d='M4 6h16M4 12h8m-8 6h16'
-              />
-            </svg>
-          </label>
-          <ul
-            tabIndex={0}
-            className='menu menu-compact dropdown-content mt-3 p-2 shadow bg-base-100 rounded-box w-52'
-          >
-            {menuItems}
-          </ul>
-        </div>
-        <Link to='/' className='flex hover:bg-base-200 rounded-3xl px-2'>
-          <img src={logo} alt='Logo' width='100px' />
-          <h1 className='text-3xl font-bold text-green-600 ml-2 mt-0'></h1>
-        </Link>
-      </div>
-      <div className='navbar-center hidden lg:flex'>
-        <ul className='menu menu-horizontal'>{menuItems}</ul>
-      </div>
-      <div className='navbar-end'>
-        <Link to='/cart' className='relative'>
-          <FaShoppingCart className='text-2xl' />
-          {cartItemCount > 0 && (
-            <span className='badge badge-sm badge-primary absolute top-0 right-0'>
-              {cartItemCount}
+    <header className='sticky top-0 z-50 border-b border-white/[0.08] bg-[#0a0b0d]/85 backdrop-blur-md print:hidden'>
+      <div className='mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8'>
+        <Link
+          to='/'
+          className='flex items-center gap-3'
+          aria-label='Jaya Motor Garage home'
+        >
+          <img
+            src={logo}
+            alt='Jaya Motor Garage'
+            className='h-10 w-auto rounded-lg bg-white px-1.5 py-0.5 object-contain'
+          />
+          <div className='hidden sm:block leading-tight'>
+            <span className='block font-display text-base font-semibold tracking-tight text-zinc-100'>
+              Jaya Motor Garage
             </span>
-          )}
+            <span className='block text-[10px] tracking-wider uppercase text-zinc-400'>
+              Service · Repair · Performance
+            </span>
+          </div>
         </Link>
-      </div>
-    </div>
-  );
-};
 
-export default Header;
+        {/* Desktop Nav */}
+        <nav className='hidden items-center gap-2 lg:flex' aria-label='Main navigation'>
+          {navLinks.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
+              {item.label}
+            </NavLink>
+          ))}
+          {user?.email && (
+            <NavLink to='/orders' className={navLinkClass}>
+              My Bookings
+            </NavLink>
+          )}
+        </nav>
+
+        {/* Desktop Actions */}
+        <div className='hidden items-center gap-3 lg:flex'>
+          {user?.email ? (
+            <button
+              type='button'
+              onClick={handleLogOut}
+              className='inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-zinc-400 transition hover:text-white'
+            >
+              <FiLogOut size={15} />
+              Sign out
+            </button>
+          ) : (
+            <NavLink
+              to='/login'
+              className='px-3 py-2 text-sm font-medium text-zinc-300 transition hover:text-white'
+            >
+              Sign in
+            </NavLink>
+          )}
+          <Link to='/booking' className='btn-atelier-primary !py-2 !px-4 !text-sm'>
+            Book Service
+            <FiArrowUpRight size={15} />
+          </Link>
+        </div>
+
+        {/* Mobile Controls */}
+        <div className='flex items-center gap-2 lg:hidden'>
+          <Link to='/booking' className='btn-atelier-primary !py-1.5 !px-3 !text-xs'>
+            Book
+          </Link>
+          <button
+            type='button'
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className='inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 text-zinc-300'
+            aria-label='Toggle navigation menu'
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <FiX size={18} /> : <FiMenu size={18} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className='border-t border-white/[0.08] bg-[#0a0b0d] px-4 py-4 lg:hidden'>
+          <div className='flex flex-col gap-1'>
+            {navLinks.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                onClick={() => setMobileOpen(false)}
+                className={navLinkClass}
+              >
+                {item.label}
+              </NavLink>
+            ))}
+            {user?.email && (
+              <NavLink
+                to='/orders'
+                onClick={() => setMobileOpen(false)}
+                className={navLinkClass}
+              >
+                My Bookings
+              </NavLink>
+            )}
+            <div className='mt-3 border-t border-white/[0.08] pt-3'>
+              {user?.email ? (
+                <button
+                  type='button'
+                  onClick={handleLogOut}
+                  className='btn-atelier-ghost w-full justify-center !py-2.5'
+                >
+                  Sign out
+                </button>
+              ) : (
+                <Link
+                  to='/login'
+                  onClick={() => setMobileOpen(false)}
+                  className='btn-atelier-ghost w-full justify-center !py-2.5'
+                >
+                  Sign in / Create account
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </header>
+  )
+}
+
+export default Header

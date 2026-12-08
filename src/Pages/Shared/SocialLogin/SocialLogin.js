@@ -1,33 +1,44 @@
-import React, { useContext } from 'react';
-import { setAuthToken } from '../../../api/auth';
-import { AuthContext } from '../../../contexts/AuthProvider/AuthProvider';
-import { FcGoogle } from 'react-icons/fc';
+import React, { useContext, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { toast } from 'react-hot-toast'
+import { FcGoogle } from 'react-icons/fc'
+import { AuthContext } from '../../../contexts/AuthProvider/AuthProvider'
 
 const SocialLogin = () => {
-  const { googleSignIn } = useContext(AuthContext);
+  const { googleSignIn } = useContext(AuthContext)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const from = location.state?.from?.pathname || '/'
+  const [busy, setBusy] = useState(false)
 
-  const handleGoogleSignIn = () => {
-    googleSignIn()
-      .then((result) => {
-        const user = result.user;
-        console.log(user);
-        setAuthToken(user);
-      })
-      .catch((err) => console.error(err));
-  };
+  const handleGoogleClick = async () => {
+    setBusy(true)
+    try {
+      await googleSignIn()
+      toast.success('Signed in with Google!')
+      navigate(from, { replace: true })
+    } catch (error) {
+      toast.error(
+        error?.message === 'GOOGLE_CLIENT_ID_MISSING'
+          ? 'Add REACT_APP_GOOGLE_CLIENT_ID in .env and restart npm start for Google OAuth.'
+          : error?.message || 'Google authorization was cancelled or failed.'
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
-    <div className='flex justify-center'>
-      
-      <p className='text-center'>
-        <button onClick={handleGoogleSignIn} className='btn btn-primary capitalize hover:bg-blue-600 hover:text-white mb-2 w-full gap-4'>
-          Continue with Google
-          <FcGoogle />
-        </button>
+    <button
+      type='button'
+      onClick={handleGoogleClick}
+      disabled={busy}
+      className='btn-atelier-ghost w-full justify-center gap-2.5 !py-2.5 text-sm'
+    >
+      <FcGoogle size={18} />
+      <span>{busy ? 'Authorizing with Google…' : 'Continue with Google'}</span>
+    </button>
+  )
+}
 
-      </p>
-    </div>
-  );
-};
-
-export default SocialLogin;
-// 69-5_2 
+export default SocialLogin

@@ -1,108 +1,136 @@
-import React, { useContext } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import img from '../../assets/images/login/login.jpg';
-import { AuthContext } from '../../contexts/AuthProvider/AuthProvider';
-import useTitle from '../../hooks/useTitle';
-import SocialLogin from '../Shared/SocialLogin/SocialLogin';
+import React, { useContext, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { toast } from 'react-hot-toast'
+import { FiArrowUpRight } from 'react-icons/fi'
+import img from '../../assets/images/login/login.jpg'
+import { AuthContext } from '../../contexts/AuthProvider/AuthProvider'
+import useTitle from '../../hooks/useTitle'
+import SocialLogin from '../Shared/SocialLogin/SocialLogin'
 
 const Login = () => {
-  useTitle('Login');
-  const { login } = useContext(AuthContext);
-  const location = useLocation();
-  const navigate = useNavigate();
-  const from = location.state?.from?.pathname || '/';
+  useTitle('Sign In')
+  const { login } = useContext(AuthContext)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [submitting, setSubmitting] = useState(false)
+  const from = location.state?.from?.pathname || '/'
 
-  const handleLogin = (event) => {
-    event.preventDefault();
-    const form = event.target;
-    const email = form.email.value;
-    const password = form.password.value;
+  const handleLogin = async (event) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const email = form.email.value.trim()
+    const password = form.password.value
 
-    login(email, password)
-      .then((result) => {
-        const user = result.user;
+    if (!email || !password) {
+      toast.error('Please enter your email and password.')
+      return
+    }
 
-        const currentUser = {
-          email: user.email,
-        };
-
-        console.log(currentUser);
-        navigate(from, { replace: true });
-        // get jwt token
-        fetch(`${process.env.REACT_APP_ApiUrl}/jwt`, {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify(currentUser),
-        })
-          .then((res) => res.json())
-          .then((data) => {
-            console.log(data);
-            // local storage is the easiest but not the best place to store jwt token 69-5
-            localStorage.setItem('mechanic-token', data.token);
-            navigate(from, { replace: true });
-          });
-      })
-      // .catch((error) => console.log(error));
-  };
+    setSubmitting(true)
+    try {
+      await login(email, password)
+      toast.success('Welcome back!')
+      navigate(from, { replace: true })
+    } catch (error) {
+      toast.error(error?.message || 'Unable to sign in. Please try again.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
-    <div className='hero w-full my-10 p-8'>
-      <div className='hero-content grid gap-8 md:grid-cols-2 flex-col lg:flex-row'>
-        <div className='text-center lg:text-left'>
-          <img className='w-3/4 rounded-3xl' src={img} alt='' />
+    <section className='mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8'>
+      <div className='grid items-center gap-10 lg:grid-cols-12'>
+        {/* Left Visual */}
+        <div className='hidden lg:col-span-6 lg:block'>
+          <div className='relative overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900'>
+            <img
+              src={img}
+              alt='Jaya Motor Garage customer portal'
+              className='h-[500px] w-full object-cover opacity-80'
+            />
+            <div className='absolute inset-0 bg-gradient-to-t from-[#0a0b0d] via-transparent to-transparent' />
+            <div className='absolute bottom-6 left-6 right-6 space-y-1.5'>
+              <span className='eyebrow-label'>Customer Portal</span>
+              <h2 className='font-display text-2xl font-semibold text-zinc-100'>
+                Track your service bays &amp; bookings in one place.
+              </h2>
+            </div>
+          </div>
         </div>
-        <div className='card flex-shrink-0 w-full max-w-sm shadow-2xl bg-base-100 py-20'>
-          <h1 className='text-3xl text-center font-bold'>Login</h1>
-          <form onSubmit={handleLogin} className='card-body'>
-            <div className='form-control'>
-              <label className='label'>
-                <span className='label-text'>Email</span>
-              </label>
-              <input
-                type='email'
-                name='email'
-                placeholder='email'
-                className='input input-bordered'
-              />
+
+        {/* Right Form */}
+        <div className='lg:col-span-6'>
+          <div className='surface-card mx-auto max-w-md space-y-6 p-6 sm:p-8'>
+            <div className='space-y-1.5'>
+              <span className='eyebrow-label'>Welcome Back</span>
+              <h1 className='font-display text-3xl font-semibold text-zinc-100'>
+                Sign in to your account
+              </h1>
+              <p className='text-xs text-zinc-400'>
+                Access your vehicle bookings and express checkout.
+              </p>
             </div>
-            <div className='form-control'>
-              <label className='label'>
-                <span className='label-text'>Password</span>
+
+            <form onSubmit={handleLogin} className='space-y-4'>
+              <label className='block space-y-1.5'>
+                <span className='text-xs font-medium text-zinc-400'>Email</span>
+                <input
+                  type='email'
+                  name='email'
+                  placeholder='you@example.com'
+                  autoComplete='email'
+                  required
+                  className='atelier-input'
+                />
               </label>
-              <input
-                type='password'
-                name='password'
-                placeholder='password'
-                className='input input-bordered'
-              />
-              <label className='label'>
-                <Link to='' className='label-text-alt link link-hover'>
-                  Forgot password?
-                </Link>
+
+              <label className='block space-y-1.5'>
+                <span className='text-xs font-medium text-zinc-400'>Password</span>
+                <input
+                  type='password'
+                  name='password'
+                  placeholder='••••••••'
+                  autoComplete='current-password'
+                  required
+                  className='atelier-input'
+                />
               </label>
-            </div>
-            <div className='form-control mt-6'>
-              <input
-                className='btn btn-secondary'
+
+              <button
                 type='submit'
-                value='Login'
-              />
+                disabled={submitting}
+                className='btn-atelier-primary w-full'
+              >
+                {submitting ? 'Signing in…' : 'Sign In'}
+                <FiArrowUpRight size={15} />
+              </button>
+            </form>
+
+            <div className='relative flex items-center py-1'>
+              <div className='flex-grow border-t border-white/[0.08]' />
+              <span className='mx-3 text-[11px] uppercase tracking-wider text-zinc-500'>
+                or
+              </span>
+              <div className='flex-grow border-t border-white/[0.08]' />
             </div>
-          </form>
-          <p className='text-center'>
-            New to Motor Mechanic?{' '}
-            <Link className='text-green-600 font-bold' to='/signup'>
-              Sign Up
-            </Link>{' '}
-          </p>
-          <div className='divider'>OR</div>
-          <SocialLogin></SocialLogin>
+
+            <SocialLogin />
+
+            <p className='text-center text-xs text-zinc-400'>
+              New to Jaya Motor Garage?{' '}
+              <Link
+                to='/signup'
+                className='font-semibold text-red-500 hover:underline'
+              >
+                Create an account
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
-    </div>
-  );
-};
+    </section>
+  )
+}
 
-export default Login;
+export default Login
